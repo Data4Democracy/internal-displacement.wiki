@@ -26,7 +26,7 @@ The steps are as follows:
     dates_memory = None
     locations_memory = None
     ```
-5. Loop through each sentence, and attempt to extract a report using the `process_sentence_new` function:
+5. Loop through each sentence, and attempt to extract a report using the [`process_sentence_new`](### Sentence Processing) function:
 
     ```
     for sentence in sentences:
@@ -85,7 +85,7 @@ The steps for processing a sentence are:
     ````
     main_verbs = textacy.spacy_utils.get_main_verbs_of_sent(sentence)
     ````
-3. Loop through each verb, and determine whether or not it is relevant to human displacement, and whether it is a Structural or Person-related reporting term:
+3. Loop through each verb, and determine whether or not it is [relevant](### Determining Verb Relevance) to human displacement, and whether it is a Structural or Person-related reporting term:
 
     ````
     for v in main_verbs:
@@ -100,20 +100,112 @@ The steps for processing a sentence are:
     ````
 5. Once all of the verbs have been processed, return the list of extracted reports:
 
+    ````
+    return sentence_reports
+    ````
 
-### Branch Processing
+### Determining Verb Relevance
 
+During sentence processing, each verb is tested for relevance to human displacement:
+````
+verb_relevance(verb, story)
+````
 
-### Finding Reporting Terms
+**Parameters:**
+- verb: the verb being tested, a Spacy `Token` object
+- story: the article currently being processed, a Spacy `Doc`object
 
+The steps for determining verb relevance are:
 
-### Finding Reporting Units
+1. Look for the general case where the verb is equivalent to a Structural reporting term:
 
+    ````
+    if verb.lemma_ in self.structure_term_lemmas:
+        return self.structure_unit_lemmas, verb.lemma_
+    ```
+    Here we return the structural unit lemmas to indicate that we should attempt to extract a report based on
+    structural rather than person-related terms
 
-### Quantity Extraction
+2. Similarly, look for the general case where the verb is equivalent to a Person reporting term:
 
+    ````
+    elif verb.lemma_ in self.person_term_lemmas:
+        return self.person_unit_lemmas, verb.lemma_
+    ```
 
-### Date Extraction
+The should cover the majority of the cases that we are looking for, however there are also some special cases that need to be taken into account and tested for individually.
 
+**Case 1: Phrases of the form 'leaving' + reporting term, i.e. 'leaving 60 people homeless'**
 
-### Location Extraction
+1. Test for presence of 'leave' as a main verb:
+
+    ````
+    elif verb.lemma_ == 'leave':
+    ````
+
+2. Identify the children of the verb via the parse tree:
+
+    ````
+    children = verb.children
+    ````
+3. Cycle through the children and try and identify an object by looking at dependencies for Direct Objects or Object Predicates:
+
+    ````
+    obj_predicate = None
+        for child in children:
+            if child.dep_ in ('oprd', 'dobj'):
+                obj_predicate = child
+    ````
+4. If the obj_predicate exists, then use tests similar to above to determine if it is relevant to Structural or Person-related reporting terms:
+
+    ````
+    if obj_predicate.lemma_ in self.structure_term_lemmas:
+        return self.structure_unit_lemmas, 'leave ' + obj_predicate.lemma_
+    elif obj_predicate.lemma_ in self.person_term_lemmas:
+        return self.person_unit_lemmas, 'leave ' + obj_predicate.lemma_
+    ````
+
+**Case 2: People or structures being "affected" by specific events**
+
+1. Test for presence of 'affect' as a main verb, and look in the article for key phrases relating to desired events:
+
+    ````
+    verb.lemma_ == 'affect' and self.article_relevance(article):
+    ````
+
+2. If both conditions are met, return a combination of structural and person-related reporting units:
+
+    ````
+    return self.structure_unit_lemmas + self.person_unit_lemmas, verb.lemma_
+    ````
+
+**Case 3: Phrases of the form 'feared' + reporting term, i.e. '100 homes are feared damaged'**
+
+1. Test for presence of 'fear' or 'assume' as a main verb:
+
+    ````
+    elif verb.lemma_ in ('fear', 'assume'):
+    ````
+
+2. Look at the main object of the verb, and compare it structural and person-related units:
+
+    ````
+    verb_objects = textacy.spacy_utils.get_objects_of_verb(verb)
+        if verb_objects:
+            verb_object = verb_objects[0]
+                if verb_object.lemma_ in self.person_term_lemmas:
+                    return self.person_unit_lemmas, verb.lemma_ + " " + verb_object.text
+                elif verb_object.lemma_ in self.structure_term_lemmas:
+                    return self.structure_unit_lemmas, verb.lemma_ + " " + verb_object.text
+    ```
+
+**Case 4: Phrases of the form 'claimed XXX lives'**
+
+1. Look to see if 'claim' is the main verb and life or lives its direct object:
+
+    ````
+    elif verb.lemma_ == 'claim':
+        dobjects = [v.text for v in textacy.spacy_utils.get_objects_of_verb(verb)]
+            if 'lives' in dobjects:
+                return self.person_unit_lemmas, verb.lemma_ + " " + "lives"
+    ````

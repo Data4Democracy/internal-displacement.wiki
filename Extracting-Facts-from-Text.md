@@ -26,7 +26,7 @@ Here we are importing three custom classes:
 - Report is what we will use for creating and saving reports
 - Article for working with articles
 
-Load the Spacy NLP engine:
+Natural Language Processing is language-specific, and hence we need to load a pre-trained model for English that can be used for text processing:
 ```
 nlp = spacy.load('en')
 ```

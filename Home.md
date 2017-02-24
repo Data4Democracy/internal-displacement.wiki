@@ -3,6 +3,7 @@ This is a tool for classifying, tagging, analyzing and visualizing news articles
 ## Resources
 - [Link to IDMC Challenge Page](https://unite.un.org/ideas/content/idetect)
 - [[Tutorials|Tutorials]]
+- [[Methodology|Methodology]]
 
 ## Requirements
 

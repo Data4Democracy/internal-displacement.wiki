@@ -26,7 +26,7 @@ The steps are as follows:
     dates_memory = None
     locations_memory = None
     ```
-5. Loop through each sentence, and attempt to extract a report using the [`process_sentence_new`](###Sentence Processing) function:
+5. Loop through each sentence, and attempt to extract a report using the [`process_sentence_new`](#sentence-processing) function:
 
     ```
     for sentence in sentences:
@@ -85,7 +85,7 @@ The steps for processing a sentence are:
     ````
     main_verbs = textacy.spacy_utils.get_main_verbs_of_sent(sentence)
     ````
-3. Loop through each verb, and determine whether or not it is [relevant](### Determining Verb Relevance) to human displacement, and whether it is a Structural or Person-related reporting term:
+3. Loop through each verb, and determine whether or not it is [relevant](#determining-verb-relevance) to human displacement, and whether it is a Structural or Person-related reporting term:
 
     ````
     for v in main_verbs:

@@ -26,7 +26,7 @@ The steps are as follows:
     dates_memory = None
     locations_memory = None
     ```
-5. Loop through each sentence, and attempt to extract a report using the [`process_sentence_new`](### Sentence Processing) function:
+5. Loop through each sentence, and attempt to extract a report using the [`process_sentence_new`](###Sentence Processing) function:
 
     ```
     for sentence in sentences:

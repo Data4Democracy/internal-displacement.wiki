@@ -246,7 +246,7 @@ The steps followed during the branch search are:
         possible_dates = dates_memory
     ````
 
-2. Look for the subjects and objects of the verb within the sentence:
+2. Look for the [subjects and objects](#extract-subjects-and-objects) of the verb within the sentence:
 
     ````
     verb_objects = self.get_subjects_and_objects(story, sentence, verb.token)
@@ -340,3 +340,77 @@ The steps followed during the branch search are:
     reports.append(report)
     break
 
+### Extract Subjects and Objects
+
+While attempting to complete a report based upon a verb, start by getting the subjects and objects of that verb:
+````
+verb_objects = self.get_subjects_and_objects(story, sentence, verb.token)
+````
+
+**Parameters:**
+- story: the article currently being processed, a Spacy `Doc`object
+- story: the sentence currently being processed, a Spacy `Span`object
+- verb.token: the verb token currently being processed, a Spacy `Token`object
+
+The core of this function is based on the `Textacy.spacy_utils` functions `get_objects_of_verb` and `get_subjects_of_verb`, which are implemented through:
+
+````
+def simple_subjects_and_objects(self, verb):
+    verb_objects = textacy.spacy_utils.get_objects_of_verb(verb)
+    verb_subjects = textacy.spacy_utils.get_subjects_of_verb(verb)
+    verb_objects.extend(verb_subjects)
+    return verb_objects
+````
+
+This list is then extended based upon a number of special cases.
+
+**Case 1:** Look at certain types of tokens that directly precede the verb:
+
+````
+if verb.i > 0:
+    preceding = story[verb.i - 1]
+    if preceding.dep_ in ('pobj', 'dobj', 'nsubj', 'conj') and preceding not in verb_objects:
+        verb_objects.append(preceding)
+````
+
+**Case 2:** Look at certain types of tokens that directly follow the verb:
+
+````
+if verb.i < len(story) - 1:
+    following = story[verb.i + 1]
+    if following.dep_ in ('pobj', 'dobj', 'ROOT') and following not in verb_objects:
+        verb_objects.append(following)
+````
+
+**Case 3:** See if verb is part of a conjunction, and add certain tokens that are to the left-of or ancestors of the verb:
+
+````
+if verb.dep_ == 'conj':
+    lefts = list(verb.lefts)
+    if len(lefts) > 0:
+        for token in lefts:
+            if token.dep_ in ('nsubj', 'nsubjpass'):
+                verb_objects.append(token)
+    else:
+        ancestors = verb.ancestors
+        for anc in ancestors:
+            verb_objects.extend(self.simple_subjects_and_objects(anc))
+````
+
+**Case 4:** See if verb is Root of sentence, and look for prepositional objects
+
+````
+if verb.dep_ == 'ROOT':
+    for token in sentence:
+        if token.dep_ == 'pobj':
+            verb_objects.append(token)
+````
+
+**Case 5:** See if verb is part of a relative clause, look for nouns within the relative clause
+
+````
+if verb.dep_ == 'relcl':
+    relcl_noun = self.nouns_from_relative_clause(sentence, verb)
+        if relcl_noun:
+            verb_objects.append(relcl_noun)
+````

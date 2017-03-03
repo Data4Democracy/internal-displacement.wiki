@@ -117,16 +117,23 @@ verb_relevance(verb, story)
 
 The steps for determining verb relevance are:
 
-1. Look for the general case where the verb is equivalent to a Structural reporting term:
+1. Start by looking for the case where the verb is relevant to both Structural or Person reporting terms:
 
     ````
-    if verb.lemma_ in self.structure_term_lemmas:
+    if verb.lemma_ in self.joint_term_lemmas:
+        return self.structure_unit_lemmas + self.person_unit_lemmas, Fact(verb, verb, verb.lemma_, "term")
+    ```
+
+2. Otherwise look for the general case where the verb is equivalent to a Structural reporting term:
+
+    ````
+    elif verb.lemma_ in self.structure_term_lemmas:
         return self.structure_unit_lemmas, verb.lemma_
     ```
     Here we return the structural unit lemmas to indicate that we should attempt to extract a report based on
     structural rather than person-related terms
 
-2. Similarly, look for the general case where the verb is equivalent to a Person reporting term:
+3. Similarly, look for the general case where the verb is equivalent to a Person reporting term:
 
     ````
     elif verb.lemma_ in self.person_term_lemmas:

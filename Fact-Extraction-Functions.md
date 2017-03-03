@@ -91,7 +91,7 @@ The steps for processing a sentence are:
     for v in main_verbs:
         unit_type, verb_lemma = self.verb_relevance(v, story)
     ````
-4. If the verb is determined to be relevant, initiate a branch search, based upon that verb to try and extract one or more reports:
+4. If the verb is determined to be relevant, initiate a [branch search](#branch-search), based upon that verb to try and extract one or more reports:
 
     ````
     reports = self.branch_search_new(v, verb_lemma, unit_type, dates_memory, locations_memory,
@@ -216,3 +216,127 @@ The should cover the majority of the cases that we are looking for, however ther
             if 'lives' in dobjects:
                 return self.person_unit_lemmas, verb.lemma_ + " " + "lives"
     ````
+
+### Branch Search
+
+For each relevant verb that is encountered, initiate a 'branch search' to attempt to create a report(s) based on that verb:
+````
+reports = self.branch_search_new(verb, unit_type, dates_memory, locations_memory,
+    sentence, story)
+````
+
+**Parameters:**
+- verb: the verb being explored
+- unit_type: the relevant reporting units to look for depending in the reporting term (this could be Structural, Person or a combination), a list of terms
+- dates_memory: the most recently encountered dates in the article, a list of date-type Facts
+- locations_memory: the most recently encountered locations in the article, a list of location-type Facts
+- story: the article currently being processed, a Spacy `Doc`object
+
+The steps followed during the branch search are:
+
+
+1. Search for locations and dates within the sentence; if none are found then revert to the most recently encountered ones
+
+    ````
+    possible_locations = self.extract_locations(sentence, verb.token)
+    possible_dates = self.extract_dates(sentence, story, verb.token)
+    if not possible_locations:
+        possible_locations = locations_memory
+    if not possible_dates:
+        possible_dates = dates_memory
+    ````
+
+2. Look for the subjects and objects of the verb within the sentence:
+
+    ````
+    verb_objects = self.get_subjects_and_objects(story, sentence, verb.token)
+    ````
+
+3. If there are multiple possible nouns and it is unclear which is the correct one choose the one with the fewest descendants (a verb object with many descendants is more likely to have its own verb as a descendant):
+
+    ````
+    verb_descendent_counts = [(v, len(list(v.subtree))) for v in verb_objects]
+    verb_objects = [x[0] for x in sorted(verb_descendent_counts, key=lambda x: x[1])]
+    ````
+
+4. Loop through each subject and object:
+
+    ````
+    for o in verb_objects:
+    ````
+
+**Case 1**:
+
+1. Look first at the case where the subject or object is a number; it may be the case that the reporting unit is not explicit but inferred
+
+    ````
+    if self.basic_number(o):
+    ````
+
+2. Test if the following word is either the verb in question or if it is of the construction 'leave ____', then ____ is the following word
+
+    ````
+    next_word = self.next_word(story, o)
+        if next_word and (next_word.i == verb.token.i or next_word.text == verb.lemma_.split(" ")[-1]):
+    ````
+
+3. Set the reporting unit based on the verb type:
+
+    ````
+    if search_type == self.structure_term_lemmas:
+        unit = 'house'
+    else:
+        unit = 'person'
+    ````
+
+4. The quantity is the subject or object, and we can now create the report:
+
+    ````
+    quantity = Fact(o, o, o.lemma_, 'quantity')
+    report = Report([p.text for p in possible_locations], [p.text for p in possible_dates], verb.lemma_,
+                    unit, quantity, story.text)
+    ````
+
+5. Extract the locations in the sentence for each of the facts found and add to the reports, and at this point assume we are done for this verb:
+
+    ````
+    report.tag_spans = self.set_report_span([verb, quantity, possible_locations, possible_dates])
+    reports.append(report)
+    break
+    ````
+
+**Case 2**:
+
+1. Otherwise see if the subject / object matches a reporting unit
+
+    ````
+    elif o.lemma_ in search_type:
+        reporting_unit = o
+    ````
+
+2. If the reporting unit is part of a two noun clauses joined by a conjunction (NOUN CONJ NOUN), then try and extract a quantity based on the root of the noun clauses:
+
+    ````
+    noun_conj = self.test_noun_conj(sentence, o)
+    if noun_conj:
+        reporting_unit = noun_conj
+        # Try and get a number - begin search from noun conjunction root.
+    ````
+
+3. Otherwise try and extract a quantity based directly on the noun:
+
+    ````
+    else:
+        # Try and get a number - begin search from noun.
+        quantity = self.get_quantity(sentence, o)
+
+4. As per above, create a report, get the fact locations and break:
+
+    ````
+    reporting_unit = Fact(reporting_unit, reporting_unit, reporting_unit.lemma_, "unit")
+    report = Report([p.text for p in possible_locations], [p.text for p in possible_dates], verb.lemma_,
+                   reporting_unit.lemma_, quantity, story.text)
+    report.tag_spans = self.set_report_span([verb, quantity, reporting_unit, possible_locations, possible_dates])
+    reports.append(report)
+    break
+

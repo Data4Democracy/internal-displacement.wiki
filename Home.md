@@ -1,5 +1,15 @@
 This is a tool for classifying, tagging, analyzing and visualizing news articles about internal displacement. The aim is to build a tool that can populate a database with displacement events from online news articles, which can be both classified by a machine, and then verified and analyzed by a human.
 
+## Long-Term Vision
+
+This project has been developed with a long-term vision for creating a widely applicable tool that can parse and classify web-based articles, and extract all reports that refer to displacement events and consequences.
+These reports are stored in a database and can then be accessed and plotted on maps (latitude and longitude coordinates are obtained for extracted locations).
+
+### Competition adaptation
+
+This broader solution has been adapted to meet the specific competition submission and evaluation guidelines.
+
+
 ## Resources
 - [Link to IDMC Challenge Page](https://unite.un.org/ideas/content/idetect)
 - [[Tutorials|Tutorials]]

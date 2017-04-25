@@ -39,7 +39,7 @@ The `Interpreter` is where all of the heavy lifting takes place, and this class 
 - Extracting Reports
 - Identifying locations along with their latitude & longitude coordinates
 
-When the `Interpreter` is initialize, the following arguments are required:
+When the `Interpreter` is initialized, the following arguments are required:
 
 1. `nlp`- A Spacy object (with English language models loaded) for core NLP processing
 2. `person_reporting_terms` - An array containing desired reporting terms of interest relating to People (i.e., displaced, evacuated etc.)

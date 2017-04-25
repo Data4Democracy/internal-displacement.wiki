@@ -70,7 +70,7 @@ The rules based approach on its own has average results (across classes) of:
 + **Recall** - 0.60
 + **F1** - 0.73
 
-Separately, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (XX text excerpts of which XX are in English).
+Separately, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (133 text excerpts of which 117 are in English).
 Prior to training, the text excerpts were processed in order to:
 - Remove text in brackets
 - Remove named entities

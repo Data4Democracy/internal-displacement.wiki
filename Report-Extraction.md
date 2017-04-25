@@ -66,9 +66,9 @@ Therefore, in order to maximize the performance on the provided text excerpts, a
 
 The rules based approach on its own has average results (across classes) of:
 
-**Precision** - 0.97
-**Recall** - 0.60
-**F1** - 0.73
++ **Precision** - 0.97
++ **Recall** - 0.60
++ **F1** - 0.73
 
 Separately, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (XX text excerpts of which XX are in English).
 Prior to training, the text excerpts were processed in order to:
@@ -81,9 +81,9 @@ The features used were extracted using the Word Vectorizer method from `scikit-l
 
 The classifier on its own gives test results 
 
-**Precision** - 0.89
-**Recall** - 0.90
-**F1** - 0.88
++ **Precision** - 0.89
++ **Recall** - 0.90
++ **F1** - 0.88
 
 An optimized approach was created by combining the results of the hand-crafted rules along with the classifier in the following way:
 
@@ -93,17 +93,17 @@ An optimized approach was created by combining the results of the hand-crafted r
 
 This gives results of:
 
-**Precision** - 0.93
-**Recall** - 0.94
-**F1** - 0.93
++ **Precision** - 0.93
++ **Recall** - 0.94
++ **F1** - 0.93
 
 #### Reporting Term
 
 The rules based approach on its own has average results (across classes) of:
 
-**Precision** - 0.85
-**Recall** - 0.58
-**F1** - 0.68
++ **Precision** - 0.85
++ **Recall** - 0.58
++ **F1** - 0.68
 
 Separately, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (the added complication here is that due to the small size of the training data, there are many categories with few or 0 examples).
 
@@ -117,15 +117,15 @@ The features used were extracted using the Word Vectorizer method from `scikit-l
 
 The classifier on its own gives test results 
 
-**Precision** - 0.60
-**Recall** - 0.55
-**F1** - 0.54
++ **Precision** - 0.60
++ **Recall** - 0.55
++ **F1** - 0.54
 
 An optimized approach was created by combining the results of the hand-crafted rules along with the classifier using similar heuristics as for the Unit above, giving results of:
 
-**Precision** - 0.74
-**Recall** - 0.67
-**F1** - 0.67
++ **Precision** - 0.74
++ **Recall** - 0.67
++ **F1** - 0.67
 
 #### Quantity
 
@@ -137,13 +137,27 @@ The Displacement Quantity is extracted using the following algorithm:
 
 This approach gives results:
 
-**Precision** - 0.83
-**Recall** - 0
-**F1** - 0
++ **Precision** - 0.83
++ **Recall** - 0.73
++ **F1** - 0.76
 
 #### Location
 
 The location and associated country and extracted using the following algorithm:
 
+1. Identify all possible location entities in the text (note that due to the short / incomplete nature of some of the fragments, some locations can be mis-tagged as, for example, Organizations or People; these entities are also included)
+2. For each extracted location, attempt to identify the relevant country*:
+    * Note: the algorithm uses all of the extracted locations as context when trying to determine the country
+3. Choose the most likely location / country pair based upon the rule mentioned above:
+    * The country that occurs the most times or,
+    * The location / country that first appears in the text
+
+* Locations are mapped to countries using the following procedure:
+1. See if the location is a country name, using the Pycountry library
+2. See if the location is the name of a country subdivision, using the Pycountry library
+3. See if the location is a city name (based on list of world cities with population > 3000)
+4. Otherwise use the Mapzen webservice
+
+### More Detail on the Rules-based Approach
 
 

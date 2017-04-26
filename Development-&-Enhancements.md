@@ -94,7 +94,7 @@ or, if there is an error:
 
 5. Modifying or replacing the report extraction functionality
 
-Modifications to the report extraction require more care due to the use of the `ExtractedReport` and `Fact` wrapper classes.
+Modifications to the report extraction require more care due to the use of the `ExtractedReport` and `Fact` wrapper classes. For more information see [[Fact|Fact-Class]] and [[ExtractedReport|ExtractedReport-Class]]
 
 
 

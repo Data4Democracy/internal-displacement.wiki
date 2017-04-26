@@ -2,7 +2,7 @@
 
 The `Fact` class is used as a wrapper around elements found during report extraction, and is implemented in `extracted_report.py`.
 
-A `Fact` can be initialized by:
+`Fact` initialization:
 
 ````
 def __init__(self, token, full_span=None, lemma_=None, fact_type=None, start_offset=0)

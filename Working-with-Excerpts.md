@@ -120,7 +120,7 @@ quantity_2 = helper.get_number(excerpt, unit_prediction, person_lemmas, househol
 quantity_prediction = helper.combine_quantities(quantity_1, quantity_2)
 ````
 
-#### 9. Extract location & country:
+#### 10. Extract location & country:
 
 ````
 all_locations = interpreter.extract_countries(interpreter.cleanup(excerpt))

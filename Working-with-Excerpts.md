@@ -64,7 +64,7 @@ helper = Helper(nlp, '../internal_displacement/classifiers/unit_vectorizer.pkl',
 
 ````
 w2v = gensim.models.KeyedVectors.load_word2vec_format('../data/GoogleNews-vectors-negative300.bin', binary=True)
-```
+````
 
 #### 5. Get reports and choose the most likely one:
 

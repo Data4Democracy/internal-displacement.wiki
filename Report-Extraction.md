@@ -105,7 +105,9 @@ The rules based approach on its own has average results (across classes) of:
 + **Recall** - 0.58
 + **F1** - 0.68
 
-Separately, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (the added complication here is that due to the small size of the training data, there are many categories with few or 0 examples).
+Separately, two machine-learning based models were trained:
+
+Firstly, a Multinomial Naive Bayes classifier was trained using training data provided by the IDMC (the added complication here is that due to the small size of the training data, there are many categories with few or 0 examples).
 
 Prior to training, the text excerpts were processed in order to:
 - Remove text in brackets
@@ -115,17 +117,31 @@ Prior to training, the text excerpts were processed in order to:
 
 The features used were extracted using the Word Vectorizer method from `scikit-learn` looking at bi-grams.
 
-The classifier on its own gives test results 
+This classifier on its own gives test results 
 
 + **Precision** - 0.60
 + **Recall** - 0.55
 + **F1** - 0.54
 
-An optimized approach was created by combining the results of the hand-crafted rules along with the classifier using similar heuristics as for the Unit above, giving results of:
+Secondly, features were extracted using a pre-trained Word2Vec model (from Google), and a Linear SVC classifier was trained using these features. (The feature vector for an excerpt was calculated by averaging the feature vector for each word in the excerpt).
 
-+ **Precision** - 0.74
-+ **Recall** - 0.67
-+ **F1** - 0.67
+This classifier on its own gives test results
+
++ **Precision** - 0.52
++ **Recall** - 0.59
++ **F1** - 0.55
+ 
+The results of each of these two classifiers is then combined by averaging the predicted class probabilities and choosing the class with with highest probability, with results
+
++ **Precision** - 0.55
++ **Recall** - 0.65
++ **F1** - 0.58
+
+Finally, an optimized approach was created by combining the results of the hand-crafted rules along with the classifier using similar heuristics as for the Unit above, giving results of:
+
++ **Precision** - 0.71
++ **Recall** - 0.75
++ **F1** - 0.71
 
 #### Quantity
 

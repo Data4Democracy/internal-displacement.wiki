@@ -73,13 +73,13 @@ interpreter = Interpreter(nlp, person_reporting_terms, structure_reporting_terms
                           encoder_path='../internal_displacement/classifiers/default_encoder.pkl')
 ```
 
-#### 4. Initialize the Pipeline:
+#### 5. Initialize the Pipeline:
 
 ````
 pipeline = Pipeline(session, scraper, interpreter)
 ````
 
-#### 5. Process a list of URLs:
+#### 6. Process a list of URLs:
 
 ````
 for url in url_list:
@@ -89,13 +89,13 @@ for url in url_list:
         session.rollback()
 ````
 
-#### 6. Check the number of articles in the database:
+#### 7. Check the number of articles in the database:
 
 ````
 print("{} articles in database".format(session.query(Article.id).count()))
 ````
 
-#### 7. Check the status of the articles in the database:
+#### 8. Check the status of the articles in the database:
 
 ````
 article_stats = session.query(Article.status, func.count(Article.status)).group_by(Article.status).all()

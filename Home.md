@@ -11,12 +11,12 @@ This broader solution has been adapted to meet the specific competition submissi
 
 
 ## Resources
-- [Link to IDMC Challenge Page](https://unite.un.org/ideas/content/idetect)
-- [[Tutorials|Tutorials]]
 - [[Methodology|Methodology]]
+- [[Tutorials|Tutorials]]
 - [[Data Model Overview|Data-Model-Overview]]
 - [[Maintenance, Development & Enhancements|Development-&-Enhancements]]
 - [[Future Work|Future-Work]]
+- [Link to IDMC Challenge Page](https://unite.un.org/ideas/content/idetect)
 
 ## Requirements
 

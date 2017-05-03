@@ -71,7 +71,7 @@ interpreter = Interpreter(nlp, person_reporting_terms, structure_reporting_terms
                           structure_reporting_units, relevant_article_lemmas, data_path,
                           model_path='../internal_displacement/classifiers/default_model.pkl',
                           encoder_path='../internal_displacement/classifiers/default_encoder.pkl')
-```
+````
 
 #### 5. Initialize the Pipeline:
 

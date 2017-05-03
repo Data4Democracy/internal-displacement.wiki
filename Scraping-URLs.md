@@ -48,4 +48,4 @@ try:
     pipeline.fetch_article(article)
 except exc.IntegrityError:
     session.rollback()
-```
+````
